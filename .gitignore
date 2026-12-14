@@ -46,3 +46,6 @@ tickets.csv
 
 # weights and biases
 wandb/
+
+# downloaded benchmark data and Kev fine-tuning files (never committed)
+/data/

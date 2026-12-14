@@ -79,7 +79,55 @@ the model nails lexically distinctive intents (`passcode_forgotten` 0.98,
 `apple_pay_or_google_pay` 0.97) and struggles where intents overlap
 (`pending_top_up` 0.54, `top_up_failed` 0.64) — a sensible, expected failure mode.
 Transformer models reach ~0.93 on Banking77, which sets a concrete target for the
-transformer upgrade noted in [Future Work](#future-work).
+Kev comparison below.
+
+### Router comparison: Naive Bayes vs Kev (official test split)
+
+The cross-validation number above mixes Banking77's train and test files. For a
+fair comparison with [Kev](https://github.com/jaredpalmer/kev), an open-source
+decision model that returns calibrated probabilities, every router is scored on
+the **official split**: trained on the 10,003 training queries and scored once
+on the 3,080 test queries. Raw per-query probabilities are committed in
+[`results/`](results/), and `python -m src.models.compare` rebuilds this table
+from them without a GPU.
+
+| Router | Queries | Accuracy | Macro F1 | Brier | ECE | Coverage at 5% error | p50 latency (ms) | USD per 1,000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| TF-IDF + Naive Bayes | 3,080 | 0.810 | 0.809 | 0.293 | 0.134 | 67.4% | 0.99 | n/a (CPU, no price set) |
+| Kev-4B zero-shot | not yet run | | | | | | | |
+| Kev-4B fine-tuned | not yet run | | | | | | | |
+
+*Naive Bayes row: measured 2026-12-14 on a 4-core CPU, one ticket per call. The
+Kev rows need a GPU and have not been run yet; they stay blank until a real run
+fills them. See [docs/kev.md](docs/kev.md) and
+[notebooks/02_kev_benchmark_colab.ipynb](notebooks/02_kev_benchmark_colab.ipynb).*
+
+![Risk vs coverage](results/coverage.png)
+
+How to read it:
+
+- **Coverage at 5% error** is the share of tickets you could route with no human
+  check while keeping mistakes at or below 5%, taking the most confident tickets
+  first. For Naive Bayes that is 67.4% of tickets, at a confidence threshold of 0.54.
+- **ECE** (expected calibration error) measures how far stated confidence is from
+  real accuracy. Naive Bayes is *under*-confident here: its mean top-class
+  probability is 0.68 while it is right 81% of the time, so its raw probability
+  is a poor threshold without recalibration. Kev ships with a fitted temperature,
+  which is where it should differ most.
+- **Cost per 1,000** is GPU price per hour times measured mean latency, one
+  request at a time. Batched serving is cheaper, so this is an upper bound.
+- The most-confused intent pairs for each router are in
+  [`results/confusions.md`](results/confusions.md). For Naive Bayes the top pair
+  is `verify_my_identity` vs `why_verify_identity` (13 errors);
+  `pending_top_up` vs `top_up_failed` accounts for 3.
+
+**When to use which.** Naive Bayes costs effectively nothing and answers in about
+1 ms, so it stays the default for the API and the Streamlit demo. Kev is worth its
+GPU cost only if it routes a larger share of tickets automatically at the same
+error budget; the comparison table above is the test of that claim. The Kev
+client (`src/models/kev_router.py`) falls back to Naive Bayes on any timeout or
+malformed response and marks that answer `degraded`, so it never returns a Kev
+label it did not receive.
 
 **Zero-setup sanity check (synthetic `DEMO_DATA`, 90 examples):** 0.53 accuracy
 vs 0.17 baseline — confirms the pipeline learns signal with no download required
@@ -114,6 +162,15 @@ python src/models/train_router.py --input tickets.csv   # train on real data
 python -m src.models.evaluate --input tickets.csv        # -> metrics.json
 ```
 
+Reproduce the router comparison on the official split (CPU only for Naive Bayes):
+
+```bash
+python -m src.data.banking77 --download data/banking77
+python -m src.models.score_router nb          # -> results/naive_bayes.jsonl.gz
+pip install -e ".[eval]"                      # matplotlib, only for the chart
+python -m src.models.compare                  # -> results/comparison.md, coverage.png
+```
+
 Run the tests:
 
 ```bash
@@ -142,19 +199,26 @@ src/
 │   ├── insights.py           # regex entities, keywords, sentiment
 │   ├── train_router.py       # training CLI
 │   ├── evaluate.py           # cross-validation + baseline -> metrics.json
+│   ├── intents.py            # plain descriptions of the 77 Banking77 intents (Kev options)
+│   ├── kev_router.py         # Kev HTTP client, response validation, Naive Bayes fallback
+│   ├── score_router.py       # score a router on the official test split -> results/*.jsonl.gz
+│   ├── compare.py            # rebuild the comparison table, chart and confusions from results/
 │   └── artifacts/            # saved model + metadata + metrics (git-ignored)
 ├── data/loader.py        # dataset loading, column detection, text cleaning
+├── data/banking77.py     # download + validate Banking77's official train/test split
 └── ui/                   # Streamlit dashboard components
+results/                  # committed raw probabilities + comparison table, chart, confusions
+docs/kev.md               # how to serve, benchmark and fine-tune Kev on a GPU
 app.py                    # single-file Streamlit demo (wired to the real model)
 main.py                   # CLI entry point (api | ui | train | evaluate)
 notebooks/01_EDA.ipynb    # exploratory data analysis (run against tickets.csv)
+notebooks/02_kev_benchmark_colab.ipynb  # GPU runbook for the Kev rows (Colab)
 ```
 
 ## Future Work
 
-- **Transformer router.** `TicketRouter` is abstracted so a fine-tuned
-  DistilBERT/RoBERTa classifier could replace TF-IDF+NB when the accuracy budget
-  justifies the compute. *(Not yet implemented.)*
+- **Kev rows.** Run the GPU benchmark (`docs/kev.md`) and commit the two Kev
+  result files; the table and chart rebuild from them.
 - **Hyperparameter search.** The TF-IDF/NB params in `config.py` are sensible
   defaults; `GridSearchCV` on a real dataset would tune them.
 - **Class imbalance handling.** Real ticket data is imbalanced; add `class_weight`

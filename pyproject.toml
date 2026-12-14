@@ -28,6 +28,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4", "pytest-cov>=4.1", "httpx>=0.24", "ruff>=0.5"]
+# risk-coverage chart in src/models/compare.py
+eval = ["matplotlib>=3.8"]
 
 [project.urls]
 Repository = "https://github.com/CCallahan308/ticket-intel"
