@@ -1,0 +1,50 @@
+[
+  {
+    "router": "naive_bayes",
+    "label": "TF-IDF + Naive Bayes",
+    "status": "run",
+    "n": 3080,
+    "failed": 0,
+    "accuracy": 0.810064935064935,
+    "macro_f1": 0.8086425579595629,
+    "brier": 0.2934198678486042,
+    "ece": 0.13426060994238076,
+    "coverage_at_5pct": 0.674025974025974,
+    "threshold_at_5pct": 0.540744,
+    "p50_latency_ms": 0.992,
+    "usd_per_1000": null,
+    "hardware": "CPU, single process, one ticket per call"
+  },
+  {
+    "router": "kev_zeroshot",
+    "label": "Kev-4B zero-shot",
+    "status": "not yet run",
+    "n": null,
+    "failed": null,
+    "accuracy": null,
+    "macro_f1": null,
+    "brier": null,
+    "ece": null,
+    "coverage_at_5pct": null,
+    "threshold_at_5pct": null,
+    "p50_latency_ms": null,
+    "usd_per_1000": null,
+    "hardware": null
+  },
+  {
+    "router": "kev_finetuned",
+    "label": "Kev-4B fine-tuned",
+    "status": "not yet run",
+    "n": null,
+    "failed": null,
+    "accuracy": null,
+    "macro_f1": null,
+    "brier": null,
+    "ece": null,
+    "coverage_at_5pct": null,
+    "threshold_at_5pct": null,
+    "p50_latency_ms": null,
+    "usd_per_1000": null,
+    "hardware": null
+  }
+]
