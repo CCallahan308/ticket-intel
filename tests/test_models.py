@@ -1,6 +1,6 @@
-from src.models.summarizer import summarize
-from src.models.insights import insights, detect_sentiment
+from src.models.insights import detect_sentiment, insights
 from src.models.router import route
+from src.models.summarizer import summarize
 
 
 def test_summarize():

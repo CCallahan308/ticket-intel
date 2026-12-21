@@ -40,8 +40,13 @@ def split_sentences(txt: str) -> list[str]:
     if nltk is not None:
         try:
             return nltk.sent_tokenize(txt)
-        except Exception:
-            pass
+        except LookupError:
+            # Tokenizer data missing (for example offline); use the regex split below.
+            return _regex_sentences(txt)
+    return _regex_sentences(txt)
+
+
+def _regex_sentences(txt: str) -> list[str]:
     return [s.strip() for s in re.split(r"[.!?]+", txt) if s.strip()]
 
 
@@ -51,7 +56,8 @@ def tokenize(txt: str) -> list[str]:
     if nltk is not None:
         try:
             toks = nltk.word_tokenize(txt.lower())
-        except Exception:
+        except LookupError:
+            # Tokenizer data missing (for example offline); use the whitespace split below.
             toks = None
     if toks is None:
         toks = txt.lower().split()

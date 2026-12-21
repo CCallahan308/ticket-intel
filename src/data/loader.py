@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 import string
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -18,7 +17,7 @@ COL_VARIANTS = {
 }
 
 
-def find_column(df: pd.DataFrame, kind: str) -> Optional[str]:
+def find_column(df: pd.DataFrame, kind: str) -> str | None:
     opts = COL_VARIANTS.get(kind, [])
     for c in opts:
         if c in df.columns:
@@ -45,7 +44,7 @@ def clean_text(txt: str) -> str:
     return t
 
 
-def load_tickets(fp: Optional[Path] = None) -> pd.DataFrame:
+def load_tickets(fp: Path | None = None) -> pd.DataFrame:
     if fp is None:
         fp = PKG_DIR / "tickets.csv"
 

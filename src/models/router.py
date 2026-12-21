@@ -195,7 +195,8 @@ def load_router() -> tuple[Pipeline, dict[str, int], dict[int, str]]:
     """
     if _MODEL_PATH.exists():
         with _MODEL_PATH.open("rb") as fh:
-            pipe, l2i, i2l = pickle.load(fh)  # noqa: S301 — trusted local artifact
+            # Trusted local artifact written by train_router(save=True).
+            pipe, l2i, i2l = pickle.load(fh)
         return pipe, l2i, i2l
     texts, labels = zip(*DEMO_DATA)
     return train_router(list(texts), list(labels), save=True)

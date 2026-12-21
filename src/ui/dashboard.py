@@ -7,26 +7,23 @@ simple one is easier to debug when something breaks here.
 """
 
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-from src.ui.styles import CSS, COLORS, header, metric_card, status_badge
-from src.ui.styles import section_header
-from src.ui.charts import (
-    category_bar_chart,
-    confidence_histogram,
-    sentiment_donut,
-    keyword_barchart,
-)
-from src.ui.charts import (
-    category_scatter,
-    sentiment_by_category,
-)
-from src.ui.charts import entity_count_histogram
+from src.data.loader import find_column
+from src.models.insights import insights
 from src.models.router import load_router, route
 from src.models.summarizer import summarize
-from src.models.insights import insights
-from src.data.loader import find_column
+from src.ui.charts import (
+    category_bar_chart,
+    category_scatter,
+    confidence_histogram,
+    entity_count_histogram,
+    keyword_barchart,
+    sentiment_by_category,
+    sentiment_donut,
+)
+from src.ui.styles import COLORS, CSS, header, metric_card, section_header, status_badge
 
 # Page config
 st.set_page_config(
@@ -399,6 +396,7 @@ with main_col:
 
             with stat_col4:
                 import plotly.express as px
+
                 from src.ui.styles import PLOTLY_TEMPLATE
 
                 # Use a box plot for better distribution visualization
@@ -417,16 +415,16 @@ with main_col:
                 )
 
                 fig.update_layout(
-                    title=dict(text="Confidence by Category", font=dict(size=14)),
-                    xaxis=dict(
-                        title="Confidence Score",
-                        tickformat=".0%",
-                        gridcolor=COLORS["border"],
-                    ),
-                    yaxis=dict(title=""),
+                    title={"text": "Confidence by Category", "font": {"size": 14}},
+                    xaxis={
+                        "title": "Confidence Score",
+                        "tickformat": ".0%",
+                        "gridcolor": COLORS["border"],
+                    },
+                    yaxis={"title": ""},
                     showlegend=False,
                     height=300,
-                    margin=dict(l=100),
+                    margin={"l": 100},
                 )
                 fig.update_layout(**PLOTLY_TEMPLATE["layout"])
                 st.plotly_chart(fig, use_container_width=True)

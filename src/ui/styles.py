@@ -547,7 +547,11 @@ def header(title: str = "Ticket Intel", subtitle: str = "") -> str:
 
 
 def metric_card(
-    label: str, value: str, delta: str = None, icon: str = "", color: str = "teal"
+    label: str,
+    value: str,
+    delta: str | None = None,
+    icon: str = "",
+    color: str = "teal",
 ) -> str:
     delta_class = (
         "positive"
