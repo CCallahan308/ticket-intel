@@ -3,15 +3,15 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from src.api.schemas import (
-    TicketRequest,
+    HealthResponse,
+    InsightsResponse,
     RouteResponse,
     SummaryResponse,
-    InsightsResponse,
-    HealthResponse,
+    TicketRequest,
 )
+from src.models.insights import insights
 from src.models.router import load_router, route
 from src.models.summarizer import summarize
-from src.models.insights import insights
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +94,7 @@ async def batch_process(tickets: list[TicketRequest]) -> dict:
         txt = f"{t.subject} {t.body}"
         cat, conf, _ = route(txt, state.pipe, state.i2l)
         summ, _ = summarize(txt)
-        ents, kws, sent = insights(txt)
+        _ents, kws, sent = insights(txt)
         results.append(
             {
                 "category": cat,
