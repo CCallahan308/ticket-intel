@@ -49,3 +49,6 @@ wandb/
 
 # downloaded benchmark data and Kev fine-tuning files (never committed)
 /data/
+
+# CodeGraph local index (rebuilt per machine with `codegraph init`)
+.codegraph/
